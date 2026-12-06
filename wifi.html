@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Wi-Fi QR Oluşturucu</title>
+  <style>
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body {
+      margin: 0; min-height: 100vh; background: #090d16; color: #fff;
+      display: flex; align-items: center; justify-content: center; padding: 16px;
+    }
+    .kutu {
+      width: 100%; max-width: 420px; background: #131b2e; border: 1px solid #24304d;
+      border-radius: 18px; padding: 20px; text-align: center;
+    }
+    h2 { margin: 0 0 14px; font-size: 19px; }
+    input, select {
+      width: 100%; padding: 11px; margin-bottom: 10px; border-radius: 10px;
+      border: 1px solid #334155; background: #1e293b; color: #fff; font-size: 14px;
+    }
+    .qr-alan {
+      background: #fff; padding: 16px; border-radius: 14px;
+      display: inline-flex; align-items: center; justify-content: center;
+      margin: 10px 0; min-width: 232px; min-height: 232px;
+    }
+    .bilgi { font-size: 12px; color: #94a3b8; margin-top: 8px; line-height: 1.4; }
+  </style>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+</head>
+<body>
+  <div class="kutu">
+    <h2>📶 Wi-Fi QR Oluşturucu</h2>
+    <input type="text" id="ssid" placeholder="GERÇEK Wi-Fi Adını Yaz" oninput="uret()" />
+    <input type="text" id="sifre" placeholder="GERÇEK Wi-Fi Şifresini Yaz" oninput="uret()" />
+    <select id="tur" onchange="uret()">
+      <option value="WPA" selected>WPA / WPA2</option>
+      <option value="nopass">Şifresiz</option>
+    </select>
+
+    <div class="qr-alan"><div id="qr"></div></div>
+    <div class="bilgi" id="durum">Yukarıya şu an açık olan gerçek Wi-Fi ağının adını ve şifresini yaz.</div>
+  </div>
+
+  <script>
+    function uret() {
+      const ssid = document.getElementById("ssid").value.trim().replace(/([\\;,"])/g, "\\$1");
+      const sifre = document.getElementById("sifre").value.replace(/([\\;,"])/g, "\\$1");
+      const tur = document.getElementById("tur").value;
+      const qrDiv = document.getElementById("qr");
+      const durum = document.getElementById("durum");
+
+      if (!ssid) {
+        qrDiv.innerHTML = "";
+        durum.textContent = "Önce Wi-Fi adını yaz.";
+        return;
+      }
+
+      const metin = `WIFI:T:${tur};S:${ssid};P:${tur === "nopass" ? "" : sifre};;`;
+      qrDiv.innerHTML = "";
+      new QRCode(qrDiv, {
+        text: metin,
+        width: 200,
+        height: 200,
+        correctLevel: QRCode.CorrectLevel.M
+      });
+      durum.textContent = "iPad kamerasıyla okutup ağa katıl.";
+    }
+  </script>
+</body>
+</html>
